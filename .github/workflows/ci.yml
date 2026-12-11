@@ -21,15 +21,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check Python project
+        id: check
+        run: |
+          if [ -f pyproject.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v5
+        if: steps.check.outputs.exists == 'true'
         with:
           python-version: "3.12"
           cache: pip
 
-      - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: mypy src
+      - name: Install dependencies
+        if: steps.check.outputs.exists == 'true'
+        run: pip install -e ".[dev]"
+
+      - name: Ruff check
+        if: steps.check.outputs.exists == 'true'
+        run: ruff check .
+
+      - name: Ruff format
+        if: steps.check.outputs.exists == 'true'
+        run: ruff format --check .
+
+      - name: Mypy
+        if: steps.check.outputs.exists == 'true'
+        run: mypy src
 
   test:
     name: test (${{ matrix.python }})
@@ -43,13 +64,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check Python project
+        id: check
+        run: |
+          if [ -f pyproject.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v5
+        if: steps.check.outputs.exists == 'true'
         with:
           python-version: ${{ matrix.python }}
           cache: pip
 
-      - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - name: Install dependencies
+        if: steps.check.outputs.exists == 'true'
+        run: pip install -e ".[dev]"
+
+      - name: Run tests
+        if: steps.check.outputs.exists == 'true'
+        run: pytest -q
 
   lean:
     name: lean
@@ -58,17 +94,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Detect Lean project
-        id: detect
-        shell: bash
+      - name: Check Lean project
+        id: check
         run: |
           if [ -f lean/lakefile.lean ] || [ -f lean/lakefile.toml ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: leanprover/lean-action@v1
-        if: steps.detect.outputs.present == 'true'
+        if: steps.check.outputs.exists == 'true'
         with:
           lake-package-directory: lean
