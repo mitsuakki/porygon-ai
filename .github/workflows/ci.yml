@@ -1,47 +1,109 @@
+
 name: CI
+
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main]
   pull_request:
+
 permissions:
   contents: read
+
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   lint:
     name: lint
     runs-on: ubuntu-latest
-    if: hashFiles('pyproject.toml') != ''
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check Python project
+        id: check
+        run: |
+          if [ -f pyproject.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12", cache: pip }
-      - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: mypy src
+        if: steps.check.outputs.exists == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.check.outputs.exists == 'true'
+        run: pip install -e ".[dev]"
+
+      - name: Ruff check
+        if: steps.check.outputs.exists == 'true'
+        run: ruff check .
+
+      - name: Ruff format
+        if: steps.check.outputs.exists == 'true'
+        run: ruff format --check .
+
+      - name: Mypy
+        if: steps.check.outputs.exists == 'true'
+        run: mypy src
 
   test:
     name: test (${{ matrix.python }})
     runs-on: ubuntu-latest
-    if: hashFiles('pyproject.toml') != ''
+
     strategy:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12"]
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check Python project
+        id: check
+        run: |
+          if [ -f pyproject.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v5
-        with: { python-version: "${{ matrix.python }}", cache: pip }
-      - run: pip install -e ".[dev]"
-      - run: pytest -q
+        if: steps.check.outputs.exists == 'true'
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.check.outputs.exists == 'true'
+        run: pip install -e ".[dev]"
+
+      - name: Run tests
+        if: steps.check.outputs.exists == 'true'
+        run: pytest -q
 
   lean:
     name: lean
     runs-on: ubuntu-latest
-    if: hashFiles('lean/lakefile.lean', 'lean/lakefile.toml') != ''
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check Lean project
+        id: check
+        run: |
+          if [ -f lean/lakefile.lean ] || [ -f lean/lakefile.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: leanprover/lean-action@v1
-        with: { lake-package-directory: lean }
+        if: steps.check.outputs.exists == 'true'
+        with:
+          lake-package-directory: lean
