@@ -1,0 +1,15 @@
+infra:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'pyproject.toml', '.pre-commit-config.yaml']
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']
+lean:
+  - changed-files:
+      - any-glob-to-any-file: ['lean/**']
+experiment:
+  - changed-files:
+      - any-glob-to-any-file: ['experiments/**', 'configs/**']
+feature:
+  - changed-files:
+      - any-glob-to-any-file: ['src/**']

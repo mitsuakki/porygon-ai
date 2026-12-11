@@ -1,0 +1,36 @@
+name: Task
+description: Task from the schedule (J0 to J8, cross-cutting)
+labels: ["feature"]
+body:
+  - type: input
+    id: planning_id
+    attributes:
+      label: Schedule ID
+      placeholder: "J3.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [Core, Objective, Extension, Transversal]
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected outcome
+    validations:
+      required: true
+  - type: textarea
+    id: prereq
+    attributes:
+      label: Prerequisites
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      value: |
+        - [ ] Code tested
+        - [ ] Documentation / decision log (D1) updated
+        - [ ] Configurations and seeds recorded

@@ -1,0 +1,44 @@
+name: Experiment
+description: Comparison of agents or curricula
+labels: ["experiment"]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis / question
+    validations:
+      required: true
+  - type: input
+    id: agents
+    attributes:
+      label: Agents compared
+      placeholder: "A0, A1, A2"
+    validations:
+      required: true
+  - type: dropdown
+    id: curriculum
+    attributes:
+      label: Curriculum
+      options: [C-FIX, C-LP, C-GOAL, Not applicable]
+  - type: input
+    id: seeds
+    attributes:
+      label: Seeds (training / test, distinct)
+  - type: input
+    id: budget
+    attributes:
+      label: Budget (training games, test battles, repetitions)
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Metrics
+      value: |
+        - Win rate against each opponent
+        - Elo
+        - Learning curves
+        - Variability and confidence intervals
+        - Cost (training time, decision time, parameters)
+  - type: textarea
+    id: results
+    attributes:
+      label: Results (including negative ones)
